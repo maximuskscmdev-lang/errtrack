@@ -20,16 +20,16 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#0a0a0a] text-black dark:text-white transition-colors duration-500">
-      <main className="max-w-2xl mx-auto min-h-screen relative">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] selection:bg-primary/30 selection:text-primary">
+      <main className="max-w-2xl mx-auto min-h-screen relative pb-20">
         <AnimatePresence mode="wait">
           {activeTab === 'dashboard' && (
             <motion.div
               key="dashboard"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
-              transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
+              initial={{ opacity: 0, y: 10, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -10, scale: 1.02 }}
+              transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
             >
               <Dashboard />
             </motion.div>
@@ -37,10 +37,10 @@ function App() {
           {activeTab === 'history' && (
             <motion.div
               key="history"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
+              initial={{ opacity: 0, y: 10, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -10, scale: 1.02 }}
+              transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
             >
               <History />
             </motion.div>
@@ -52,10 +52,10 @@ function App() {
         <AnimatePresence>
           {isCapturing && (
             <motion.div
-              initial={{ opacity: 0, scale: 1.1 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
+              initial={{ opacity: 0, y: '100%' }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: '100%' }}
+              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
               className="fixed inset-0 z-[100]"
             >
               <CaptureFlow onComplete={() => setIsCapturing(false)} />

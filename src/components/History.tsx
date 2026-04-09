@@ -1,90 +1,116 @@
-import { useStore } from '../store'
-import type { ErrorRecord } from '../store'
-import { motion } from 'framer-motion'
-import { Trash2, Calendar, Brain, AlertCircle, Target } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { useStore, type RecordId } from '../store'
+import { Trash2, Calendar, Brain, AlertCircle, Target, ChevronRight } from 'lucide-react'
 
 export const History = () => {
-  const records = useStore((state) => state.records)
-  const removeRecord = useStore((state) => state.removeRecord)
+  const { records, removeRecord } = useStore()
 
   return (
-    <div className="flex flex-col gap-6 p-6 pb-24 max-w-lg mx-auto w-full min-h-screen">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col gap-2"
-      >
-        <h1 className="text-4xl font-bold tracking-tighter">History</h1>
-        <p className="text-gray-500">Review your past mistakes</p>
-      </motion.div>
+    <div className="flex flex-col gap-8 p-6 pb-32 max-w-lg mx-auto w-full min-h-screen">
+      <header className="flex flex-col gap-1">
+        <motion.h1 
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="text-5xl font-black tracking-tightest bg-clip-text text-transparent bg-linear-to-br from-primary to-accent"
+        >
+          History
+        </motion.h1>
+        <motion.p 
+          initial={{ opacity: 0, x: -10 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.1 }}
+          className="text-taupe font-medium text-lg"
+        >
+          Your collection of growth points
+        </motion.p>
+      </header>
 
       {records.length === 0 ? (
-        <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center p-8 bg-gray-50 dark:bg-white/5 rounded-3xl border border-dashed border-gray-200 dark:border-white/10">
-          <Calendar className="text-gray-300" size={48} />
-          <p className="text-gray-500">No records found. Captured mistakes will appear here.</p>
-        </div>
+        <motion.div 
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="flex-1 flex flex-col items-center justify-center gap-4 text-center p-12 glass rounded-[3rem] border-dashed border-2 border-primary/10"
+        >
+          <div className="p-6 bg-primary/5 rounded-full">
+            <Calendar className="text-primary/40" size={48} />
+          </div>
+          <p className="text-taupe font-medium">No records found yet.</p>
+        </motion.div>
       ) : (
-        <div className="grid grid-cols-1 gap-4">
-          {records.map((record, i) => (
-            <RecordCard key={record.id} record={record} onRemove={removeRecord} index={i} />
-          ))}
+        <div className="flex flex-col gap-4">
+          <AnimatePresence mode="popLayout">
+            {records.map((record, index) => (
+              <motion.div
+                key={record.id}
+                layout
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{ 
+                  duration: 0.4, 
+                  delay: index * 0.05,
+                  ease: [0.2, 0.8, 0.2, 1]
+                }}
+                className="glass rounded-[2rem] overflow-hidden group hover:shadow-2xl transition-all duration-500 border-white/5 shadow-xl shadow-black/5"
+              >
+                <div className="flex p-4 gap-4">
+                  <div className="w-24 h-24 rounded-2xl overflow-hidden border border-black/5 dark:border-white/5 relative shrink-0">
+                    <img src={record.questionImage} className="w-full h-full object-cover" />
+                    <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent flex items-end p-2">
+                       <span className="text-[8px] font-black text-white uppercase tracking-widest">Question</span>
+                    </div>
+                  </div>
+                  
+                  <div className="flex-1 flex flex-col justify-between py-1">
+                    <div className="flex justify-between items-start">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2 text-[10px] font-black text-taupe uppercase tracking-widest">
+                          <Calendar size={10} />
+                          {new Date(record.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                        </div>
+                        <div className="flex flex-wrap gap-1.5 mt-2">
+                          {record.categories.conceptual && (
+                            <span className="px-2.5 py-1 bg-primary/10 text-primary text-[10px] font-black rounded-full uppercase tracking-tighter flex items-center gap-1">
+                              <Brain size={10} strokeWidth={3} />
+                              Conceptual
+                            </span>
+                          )}
+                          {record.categories.silly && (
+                            <span className="px-2.5 py-1 bg-accent/10 text-accent text-[10px] font-black rounded-full uppercase tracking-tighter flex items-center gap-1">
+                              <AlertCircle size={10} strokeWidth={3} />
+                              Silly
+                            </span>
+                          )}
+                          {record.categories.missed && (
+                            <span className="px-2.5 py-1 bg-success/10 text-success text-[10px] font-black rounded-full uppercase tracking-tighter flex items-center gap-1">
+                              <Target size={10} strokeWidth={3} />
+                              Missed
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      
+                      <button
+                        onClick={() => removeRecord(record.id)}
+                        className="p-2.5 text-error hover:bg-error/10 rounded-xl transition-colors active:scale-90"
+                      >
+                        <Trash2 size={18} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="px-4 pb-4 flex justify-end">
+                   <button className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-primary hover:gap-3 transition-all duration-300">
+                      View Details
+                      <ChevronRight size={14} strokeWidth={3} />
+                   </button>
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
         </div>
       )}
     </div>
-  )
-}
-
-const RecordCard = ({ record, onRemove, index }: { record: ErrorRecord, onRemove: (id: string) => void, index: number }) => {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05 }}
-      className="bg-white dark:bg-white/5 rounded-3xl border border-black/5 dark:border-white/5 overflow-hidden flex flex-col group"
-    >
-      <div className="grid grid-cols-2 gap-px bg-black/5 dark:bg-white/5">
-        <div className="aspect-video relative overflow-hidden">
-          <img src={record.questionImage} className="w-full h-full object-cover" alt="Question" />
-          <div className="absolute top-2 left-2 px-2 py-0.5 bg-black/50 backdrop-blur-md rounded-md text-[10px] uppercase tracking-wider text-white">Q</div>
-        </div>
-        <div className="aspect-video relative overflow-hidden">
-          <img src={record.answerImage} className="w-full h-full object-cover" alt="Answer" />
-          <div className="absolute top-2 left-2 px-2 py-0.5 bg-black/50 backdrop-blur-md rounded-md text-[10px] uppercase tracking-wider text-white">A</div>
-        </div>
-      </div>
-      
-      <div className="p-4 flex flex-col gap-3">
-        <div className="flex justify-between items-start">
-          <div className="flex flex-col">
-            <span className="text-xs text-gray-500">
-              {new Date(record.timestamp).toLocaleDateString()} • {new Date(record.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-            </span>
-            <div className="flex gap-2 mt-2">
-              {record.categories.conceptual && (
-                <div className="p-1.5 bg-primary/10 text-primary rounded-lg" title="Conceptual Error">
-                  <Brain size={14} />
-                </div>
-              )}
-              {record.categories.silly && (
-                <div className="p-1.5 bg-pink-500/10 text-pink-500 rounded-lg" title="Silly Mistake">
-                  <AlertCircle size={14} />
-                </div>
-              )}
-              {record.categories.missed && (
-                <div className="p-1.5 bg-blue-500/10 text-blue-500 rounded-lg" title="Missed Part">
-                  <Target size={14} />
-                </div>
-              )}
-            </div>
-          </div>
-          <button
-            onClick={() => onRemove(record.id)}
-            className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors rounded-xl"
-          >
-            <Trash2 size={18} />
-          </button>
-        </div>
-      </div>
-    </motion.div>
   )
 }
